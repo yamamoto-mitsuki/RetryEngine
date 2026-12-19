@@ -34,8 +34,13 @@ const hasBody = !!goal?.body?.trim();
     ) : (
         <div class="text-50 text-sm">この週の目標はまだありません。</div>
     )}
-    {showReflection && goal?.data.reflection && (
-        <div class="field-block mt-3 text-sm text-75"><span class="font-bold text-90">振り返り：</span>{goal.data.reflection}</div>
+    {showReflection && goal && goal.data.reflection.length > 0 && (
+        <div class="field-block mt-3 text-sm text-75">
+            <span class="font-bold text-90">振り返り</span>
+            {goal.data.reflection.length === 1
+                ? <div class="mt-1">{goal.data.reflection[0]}</div>
+                : <ul>{goal.data.reflection.map((r) => <li>{r}</li>)}</ul>}
+        </div>
     )}
     {showReflection && hasBody && Content && <div class="markdown-content mt-3 text-sm"><Content /></div>}
     <div class="mt-3">

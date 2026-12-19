@@ -150,11 +150,12 @@ const goalsCollection = defineCollection({
 				)
 				.nullable()
 				.optional(),
-			振り返り: z.string().nullable().optional(),
+			// 1 行の文章でも、「- 」で始まる箇条書きでも書ける
+			振り返り: list.optional(),
 		})
 		.transform((g) => ({
 			goals: (g.目標 ?? []).map((x) => ({ text: x.内容, status: x.状態 })),
-			reflection: g.振り返り ?? "",
+			reflection: (g.振り返り ?? []).filter((x) => x.trim() !== ""),
 		}))),
 });
 
