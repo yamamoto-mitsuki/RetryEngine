@@ -5,7 +5,7 @@
 
 /** GitHub リポジトリの情報（「書く」「編集」ボタンとコミットへのリンクに使う） */
 export const repoConfig = {
-	owner: "YamamotoMitsuki", // ← GitHub のユーザー名に合わせて変更
+	owner: "yamamoto-mitsuki", // ← GitHub のユーザー名に合わせて変更
 	name: "RetryEngine", // ← リポジトリ名
 	branch: "master",
 	/** リポジトリのルートから見た、このサイトのフォルダ */

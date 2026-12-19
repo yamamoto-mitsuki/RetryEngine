@@ -27,7 +27,7 @@ import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-cop
 // https://astro.build/config
 export default defineConfig({
 	// GitHub Pages の URL（ユーザー名.github.io）とリポジトリ名
-	site: "https://yamamotomitsuki.github.io",
+	site: "https://yamamoto-mitsuki.github.io",
 	base: "/RetryEngine/",
 	trailingSlash: "always",
 	integrations: [
