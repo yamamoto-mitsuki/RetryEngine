@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  このフォルダ以下の全プロジェクトに自動で読み込まれる共通設定（MSBuild の仕組み）。
+  出力先を変えたいときはここの RetryGeneratedDir / RetryObjDir / RetryOutputDir を書き換える。
+  External/RetryEngine（エンジン）のビルド成果物もここで決めた場所に出る。
+-->
+<Project>
+
+  <!-- ===== 出力先 ===== -->
+  <PropertyGroup>
+    <RetryGeneratedDir>$(MSBuildThisFileDirectory)Generated\</RetryGeneratedDir>
+    <RetryObjDir>$(RetryGeneratedDir)obj\</RetryObjDir>
+    <RetryOutputDir>$(RetryGeneratedDir)output\</RetryOutputDir>
+
+    <!-- exe / lib → Generated\output\<構成>\ -->
+    <OutDir>$(RetryOutputDir)$(Configuration)\</OutDir>
+    <!-- .obj などの中間ファイル → Generated\obj\<プロジェクト名>\<構成>\ -->
+    <IntDir>$(RetryObjDir)$(MSBuildProjectName)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+
+  <!-- ソースファイルは各 vcxproj に明示的に書く（ワイルドカードだとソリューションエクスプローラーに出ないため）。 -->
+  <!-- VS 外でファイルを増減したら vcxproj / filters も手で直す（または VS から「既存の項目を追加」する）。 -->
+
+</Project>

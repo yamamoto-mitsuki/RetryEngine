@@ -1,0 +1,148 @@
+---
+// 1 日分のページ: AI / 自分 の項目、日記本文、その日のコミット
+import AiBadge from "@components/diary/AiBadge.astro";
+import Markdown from "@components/misc/Markdown.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { longLabel, weekLabel } from "@utils/diary-date";
+import {
+	type Day,
+	dayUrl,
+	editDiaryUrl,
+	getDays,
+	monthUrl,
+	weekUrl,
+} from "@utils/diary-utils";
+import { Icon } from "astro-icon/components";
+import { AI_FIELDS, SELF_FIELDS } from "../../diary.config";
+import { diaryTemplate, githubNewFileUrl } from "../../diary-template";
+
+export async function getStaticPaths() {
+	const days = await getDays();
+	return days.map((day, i) => ({
+		params: { date: day.date },
+		props: { day, newer: days[i - 1], older: days[i + 1] },
+	}));
+}
+
+interface Props {
+	day: Day;
+	newer?: Day;
+	older?: Day;
+}
+const { day, newer, older } = Astro.props;
+const d = day.data;
+const rendered = day.entry ? await day.entry.render() : null;
+const Content = rendered?.Content;
+const hasBody = !!day.entry?.body?.trim();
+const title = d?.title || "";
+const pageTitle = `${longLabel(day.date)}${title ? ` ${title}` : ""}`;
+---
+<MainGridLayout title={pageTitle} description={title || longLabel(day.date)}>
+    <div class="card-base px-6 md:px-9 pt-6 pb-6 mb-4 onload-animation" data-pagefind-body>
+        <!-- 日付とリンク -->
+        <div class="flex items-center gap-2 flex-wrap text-sm mb-2">
+            <a href={weekUrl(day.week)} class="btn-regular rounded-lg px-3 h-7 font-bold">{weekLabel(day.week)}</a>
+            <a href={monthUrl(day.month)} class="btn-regular rounded-lg px-3 h-7 font-bold">{day.month.replace("-", "年")}月</a>
+            {d && <AiBadge level={day.aiLevel} />}
+        </div>
+        <h1 class="font-bold text-3xl md:text-[2.25rem]/[2.75rem] text-90 mb-1" data-pagefind-meta="title">{longLabel(day.date)}</h1>
+        {title && <div class="text-xl font-bold text-[var(--primary)] mb-3">{title}</div>}
+
+        {d && (d.areas.length > 0 || d.tags.length > 0) && (
+            <div class="flex gap-2 flex-wrap text-sm mb-5">
+                {d.areas.map((a) => <span class="area-chip">{a}</span>)}
+                {d.tags.map((t) => <span class="count-chip">#{t}</span>)}
+            </div>
+        )}
+
+        {d ? (
+            <>
+                <!-- AI -->
+                <div class="section-title mt-2">AI</div>
+                <div class="grid md:grid-cols-3 gap-3 mb-6">
+                    {AI_FIELDS.map((f) => (
+                        <div class="field-block">
+                            <div class="flex items-center gap-1.5 font-bold text-90 text-sm">
+                                <Icon name={f.icon} class="text-lg text-[var(--ai-code)]" />{f.label}
+                            </div>
+                            {d.ai[f.key].length > 0
+                                ? <ul class="text-75 text-sm">{d.ai[f.key].map((x) => <li>{x}</li>)}</ul>
+                                : <div class="text-30 text-sm mt-1">なし</div>}
+                        </div>
+                    ))}
+                </div>
+
+                <!-- 自分 -->
+                <div class="section-title">自分</div>
+                <div class="grid md:grid-cols-2 gap-3 mb-6">
+                    {SELF_FIELDS.map((f) => (
+                        <div class="field-block">
+                            <div class="flex items-center gap-1.5 font-bold text-90 text-sm">
+                                <Icon name={f.icon} class="text-lg text-[var(--primary)]" />{f.label}
+                            </div>
+                            {d.self[f.key].length > 0
+                                ? <ul class="text-75 text-sm">{d.self[f.key].map((x) => <li>{x}</li>)}</ul>
+                                : <div class="text-30 text-sm mt-1">なし</div>}
+                        </div>
+                    ))}
+                </div>
+
+                {hasBody && Content && (
+                    <>
+                        <div class="section-title">日記</div>
+                        <Markdown class="mb-6 markdown-content">
+                            <Content />
+                        </Markdown>
+                    </>
+                )}
+            </>
+        ) : (
+            <div class="field-block text-75 mb-6">この日の日記はまだありません（コミットだけの日です）。</div>
+        )}
+
+        <!-- コミット -->
+        <div class="section-title">この日のコミット <span class="text-sm text-50 font-normal">{day.commits.length} 件</span></div>
+        {day.commits.length === 0 && <div class="text-50 text-sm mb-2">コミットはありません。</div>}
+        <ul class="flex flex-col gap-1.5 mb-6">
+            {day.commits.map((c) => (
+                <li>
+                    <a href={c.url} target="_blank" class="group flex items-center gap-3 rounded-lg px-2 py-1.5 -mx-2 hover:bg-[var(--btn-plain-bg-hover)] transition">
+                        <code class="text-xs font-bold text-[var(--primary)] shrink-0">{c.shortHash}</code>
+                        <span class="text-90 flex-1 group-hover:text-[var(--primary)] transition">{c.subject}</span>
+                        <span class="text-xs text-50 shrink-0 hidden md:inline">
+                            <span class="text-[var(--ai-none)]">+{c.insertions}</span> <span class="text-[var(--ai-code)]">-{c.deletions}</span> ・ {c.time}
+                        </span>
+                    </a>
+                </li>
+            ))}
+        </ul>
+
+        <div class="flex gap-2 flex-wrap">
+            {day.entry ? (
+                <a href={editDiaryUrl(day.date)} target="_blank" class="btn-regular rounded-lg px-4 h-9 font-bold gap-1">
+                    <Icon name="material-symbols:edit-outline-rounded" class="text-lg" /> この日の日記を編集
+                </a>
+            ) : (
+                <a href={githubNewFileUrl("diary", `${day.date}.md`, diaryTemplate())} target="_blank" class="btn-regular rounded-lg px-4 h-9 font-bold gap-1">
+                    <Icon name="material-symbols:add-rounded" class="text-lg" /> この日の日記を書く
+                </a>
+            )}
+        </div>
+    </div>
+
+    <!-- 前後の日 -->
+    <div class="flex flex-col md:flex-row justify-between mb-4 gap-4 w-full">
+        <a href={newer ? dayUrl(newer.date) : "#"} class:list={["w-full font-bold active:scale-95", { "pointer-events-none opacity-0": !newer }]}>
+            <div class="btn-card rounded-2xl w-full h-[3.75rem] px-4 flex items-center !justify-start gap-4">
+                <Icon name="material-symbols:chevron-left-rounded" class="text-[2rem] text-[var(--primary)]" />
+                <span class="text-75">{newer ? longLabel(newer.date) : ""}（新しい日）</span>
+            </div>
+        </a>
+        <a href={older ? dayUrl(older.date) : "#"} class:list={["w-full font-bold active:scale-95", { "pointer-events-none opacity-0": !older }]}>
+            <div class="btn-card rounded-2xl w-full h-[3.75rem] px-4 flex items-center !justify-end gap-4">
+                <span class="text-75">（前の日）{older ? longLabel(older.date) : ""}</span>
+                <Icon name="material-symbols:chevron-right-rounded" class="text-[2rem] text-[var(--primary)]" />
+            </div>
+        </a>
+    </div>
+</MainGridLayout>

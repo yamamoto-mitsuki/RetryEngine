@@ -1,0 +1,10 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Development" />
+    <BuildType Name="Release" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="../Sandbox/Sandbox.vcxproj" Id="4b04d230-3ec3-437a-9f28-1104cb341197" />
+  <Project Path="RetryEngine.vcxproj" Id="f2dcdfed-bd91-4799-835b-7beffefce1d7" />
+</Solution>

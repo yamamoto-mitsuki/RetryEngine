@@ -1,0 +1,19 @@
+---
+import { AI_LEVEL_LABEL, type AiLevel } from "@utils/diary-utils";
+import { Icon } from "astro-icon/components";
+
+interface Props {
+	level: AiLevel;
+	class?: string;
+}
+const { level } = Astro.props;
+const icon = {
+	code: "material-symbols:smart-toy-outline-rounded",
+	ask: "material-symbols:chat-outline-rounded",
+	none: "material-symbols:person-outline-rounded",
+}[level];
+---
+<span class:list={["ai-badge", `ai-${level}`, Astro.props.class]} title={`AIの使い方: ${AI_LEVEL_LABEL[level]}`}>
+    <Icon name={icon} class="text-base" />
+    {AI_LEVEL_LABEL[level]}
+</span>

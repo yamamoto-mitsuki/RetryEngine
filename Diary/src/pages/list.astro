@@ -1,0 +1,169 @@
+---
+// 一覧と絞り込み: 分野・AI の項目・自分の項目・AI の使い方で絞り込み、日/週/月でまとめる
+import DayCard from "@components/diary/DayCard.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getDays } from "@utils/diary-utils";
+import { Icon } from "astro-icon/components";
+import { AI_FIELDS, AREAS, SELF_FIELDS } from "../diary.config";
+
+const days = await getDays();
+---
+<MainGridLayout title="一覧">
+    <diary-filter class="flex flex-col gap-4">
+        <section class="card-base px-6 md:px-9 py-6 onload-animation">
+            <div class="section-title">絞り込み</div>
+
+            <div class="flex flex-col gap-4">
+                <div>
+                    <div class="text-sm font-bold text-50 mb-1.5">分野</div>
+                    <div class="flex gap-2 flex-wrap">
+                        {AREAS.map((a) => <label class="filter-chip"><input type="checkbox" name="area" value={a} />{a}</label>)}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-sm font-bold text-50 mb-1.5">AI</div>
+                    <div class="flex gap-2 flex-wrap">
+                        {AI_FIELDS.map((f) => <label class="filter-chip"><input type="checkbox" name="field" value={`ai.${f.key}`} /><Icon name={f.icon} />{f.label}</label>)}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-sm font-bold text-50 mb-1.5">自分</div>
+                    <div class="flex gap-2 flex-wrap">
+                        {SELF_FIELDS.map((f) => <label class="filter-chip"><input type="checkbox" name="field" value={`self.${f.key}`} /><Icon name={f.icon} />{f.label}</label>)}
+                    </div>
+                </div>
+                <div>
+                    <div class="text-sm font-bold text-50 mb-1.5">AIの使い方</div>
+                    <div class="flex gap-2 flex-wrap">
+                        <label class="filter-chip"><input type="checkbox" name="ai" value="code" /><span class="legend-dot" style="background: var(--ai-code)"></span>コードあり</label>
+                        <label class="filter-chip"><input type="checkbox" name="ai" value="ask" /><span class="legend-dot" style="background: var(--ai-ask)"></span>質問のみ</label>
+                        <label class="filter-chip"><input type="checkbox" name="ai" value="none" /><span class="legend-dot" style="background: var(--ai-none)"></span>AIなし</label>
+                        <label class="filter-chip"><input type="checkbox" name="diaryOnly" value="1" />日記がある日だけ</label>
+                    </div>
+                </div>
+                <div class="flex gap-6 flex-wrap">
+                    <div>
+                        <div class="text-sm font-bold text-50 mb-1.5">まとめ方</div>
+                        <div class="flex gap-2">
+                            <label class="filter-chip"><input type="radio" name="group" value="none" checked />日ごと</label>
+                            <label class="filter-chip"><input type="radio" name="group" value="week" />週</label>
+                            <label class="filter-chip"><input type="radio" name="group" value="month" />月</label>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-sm font-bold text-50 mb-1.5">並び順</div>
+                        <div class="flex gap-2">
+                            <label class="filter-chip"><input type="radio" name="order" value="desc" checked />新しい順</label>
+                            <label class="filter-chip"><input type="radio" name="order" value="asc" />古い順</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between flex-wrap gap-2 border-t border-dashed border-[var(--line-divider)] pt-3">
+                    <div class="text-sm text-75"><span class="font-bold text-[var(--primary)] text-lg" data-count>{days.length}</span> 日分を表示</div>
+                    <button type="button" data-reset class="btn-plain rounded-lg px-3 h-8 text-sm font-bold gap-1">
+                        <Icon name="material-symbols:restart-alt-rounded" /> 条件をリセット
+                    </button>
+                </div>
+                <div class="text-xs text-30">同じ段の中は「どれか1つ」、段どうしは「すべて」に当てはまる日を表示します。</div>
+            </div>
+        </section>
+
+        <section data-results class="flex flex-col gap-3 onload-animation" style="animation-delay: 50ms">
+            {days.map((d) => <DayCard day={d} />)}
+        </section>
+        <div data-empty class="card-base px-6 py-6 text-50 hidden">条件に合う日はありません。</div>
+    </diary-filter>
+</MainGridLayout>
+
+<script>
+    // ページ切り替え（swup）後も動くよう、カスタム要素で作る
+    class DiaryFilter extends HTMLElement {
+        private cards: HTMLElement[] = [];
+
+        connectedCallback() {
+            const results = this.querySelector<HTMLElement>("[data-results]")!;
+            this.cards = [...results.querySelectorAll<HTMLElement>(".day-card")];
+
+            // URL の ?area= ?field= ?ai= を初期値にする
+            const params = new URLSearchParams(location.search);
+            for (const name of ["area", "field", "ai"]) {
+                for (const v of params.getAll(name)) {
+                    const input = this.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(v)}"]`);
+                    if (input) input.checked = true;
+                }
+            }
+            for (const name of ["group", "order"]) {
+                const v = params.get(name);
+                const input = v && this.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(v)}"]`);
+                if (input) input.checked = true;
+            }
+
+            this.addEventListener("change", () => this.update(true));
+            this.querySelector("[data-reset]")!.addEventListener("click", () => {
+                this.querySelectorAll<HTMLInputElement>("input[type=checkbox]").forEach((i) => (i.checked = false));
+                this.querySelector<HTMLInputElement>('input[name="group"][value="none"]')!.checked = true;
+                this.querySelector<HTMLInputElement>('input[name="order"][value="desc"]')!.checked = true;
+                this.update(true);
+            });
+            this.update(false);
+        }
+
+        private values(name: string): string[] {
+            return [...this.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)].map((i) => i.value);
+        }
+
+        private update(writeUrl: boolean) {
+            const areas = this.values("area");
+            const fields = this.values("field");
+            const ai = this.values("ai");
+            const diaryOnly = this.values("diaryOnly").length > 0;
+            const group = this.values("group")[0] ?? "none";
+            const order = this.values("order")[0] ?? "desc";
+
+            const hit = this.cards.filter((c) => {
+                const d = c.dataset;
+                if (diaryOnly && d.hasDiary !== "1") return false;
+                if (areas.length && !areas.some((a) => (d.areas ?? "").split("|").includes(a))) return false;
+                if (fields.length && !fields.some((f) => (d.fields ?? "").split(" ").includes(f))) return false;
+                if (ai.length && (d.hasDiary !== "1" || !ai.includes(d.ai ?? ""))) return false;
+                return true;
+            });
+            hit.sort((a, b) => {
+                const x = a.dataset.date!, y = b.dataset.date!;
+                return order === "asc" ? (x < y ? -1 : 1) : (x < y ? 1 : -1);
+            });
+
+            const results = this.querySelector<HTMLElement>("[data-results]")!;
+            const frag = document.createDocumentFragment();
+            let current = "";
+            for (const c of hit) {
+                if (group !== "none") {
+                    const key = group === "week" ? c.dataset.week! : c.dataset.month!;
+                    if (key !== current) {
+                        current = key;
+                        const h = document.createElement("div");
+                        h.className = "group-header";
+                        h.textContent = group === "week" ? c.dataset.weekLabel! : c.dataset.monthLabel!;
+                        frag.appendChild(h);
+                    }
+                }
+                frag.appendChild(c);
+            }
+            results.replaceChildren(frag);
+            this.querySelector("[data-count]")!.textContent = String(hit.length);
+            this.querySelector("[data-empty]")!.classList.toggle("hidden", hit.length > 0);
+
+            if (writeUrl) {
+                const p = new URLSearchParams();
+                areas.forEach((v) => p.append("area", v));
+                fields.forEach((v) => p.append("field", v));
+                ai.forEach((v) => p.append("ai", v));
+                if (group !== "none") p.set("group", group);
+                if (order !== "desc") p.set("order", order);
+                const qs = p.toString();
+                history.replaceState(history.state, "", location.pathname + (qs ? `?${qs}` : ""));
+            }
+        }
+    }
+    if (!customElements.get("diary-filter")) customElements.define("diary-filter", DiaryFilter);
+</script>

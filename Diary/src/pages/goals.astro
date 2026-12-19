@@ -1,0 +1,36 @@
+---
+// 週間目標の一覧（新しい週から）。達成率もここで分かる。
+import GoalsCard from "@components/diary/GoalsCard.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { todayJst, weekKey } from "@utils/diary-date";
+import { getGoalsMap } from "@utils/diary-utils";
+import { GOAL_STATUSES } from "../diary.config";
+
+const goals = await getGoalsMap();
+const thisWeek = weekKey(todayJst());
+const weeks = [...new Set([thisWeek, ...goals.keys()])].sort().reverse();
+
+const all = [...goals.values()].flatMap((g) => g.data.goals);
+const counts = Object.fromEntries(
+	GOAL_STATUSES.map((s) => [s, all.filter((g) => g.status === s).length]),
+) as Record<(typeof GOAL_STATUSES)[number], number>;
+const rate = all.length ? Math.round((counts["達成"] / all.length) * 100) : 0;
+---
+<MainGridLayout title="目標">
+    <div class="flex flex-col gap-4">
+        <section class="card-base px-6 md:px-9 py-6 onload-animation">
+            <div class="section-title">週間目標のまとめ</div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div class="stat-tile"><div class="num">{rate}%</div><div class="label">達成率</div></div>
+                <div class="stat-tile"><div class="num">{all.length}</div><div class="label">目標の数</div></div>
+                <div class="stat-tile"><div class="num">{counts["達成"]}</div><div class="label">達成</div></div>
+                <div class="stat-tile"><div class="num">{counts["未達"]}</div><div class="label">未達</div></div>
+            </div>
+        </section>
+        {weeks.map((w, i) => (
+            <section class="card-base px-6 md:px-9 py-6 onload-animation" style={`animation-delay: ${50 + i * 50}ms`}>
+                <GoalsCard week={w} goal={goals.get(w)} title={w === thisWeek ? "今週の目標" : "週間目標"} />
+            </section>
+        ))}
+    </div>
+</MainGridLayout>

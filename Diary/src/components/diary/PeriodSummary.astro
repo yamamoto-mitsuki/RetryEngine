@@ -1,0 +1,34 @@
+---
+// 週・月ページ上部の集計（AI / 自分 の項目数とコミット数）
+import { Icon } from "astro-icon/components";
+import { AI_FIELDS, SELF_FIELDS } from "../../diary.config";
+import { type Day, summarize } from "@utils/diary-utils";
+
+interface Props {
+	days: Day[];
+}
+const s = summarize(Astro.props.days);
+---
+<div class="grid grid-cols-3 gap-3 mb-4">
+    <div class="stat-tile"><div class="num">{s.diaryDays}</div><div class="label">日記</div></div>
+    <div class="stat-tile"><div class="num">{s.commits}</div><div class="label">コミット</div></div>
+    <div class="stat-tile"><div class="num">{s.levels.code + s.levels.ask}</div><div class="label">AIを使った日</div></div>
+</div>
+<div class="grid md:grid-cols-2 gap-3">
+    <div class="field-block">
+        <div class="font-bold text-90 text-sm mb-1">AI</div>
+        {AI_FIELDS.map((f) => (
+            <div class="flex items-center gap-1.5 text-sm text-75 py-0.5">
+                <Icon name={f.icon} class="text-base text-[var(--ai-code)]" /><span class="flex-1">{f.label}</span><span class="font-bold">{s.ai[f.key]}</span>
+            </div>
+        ))}
+    </div>
+    <div class="field-block">
+        <div class="font-bold text-90 text-sm mb-1">自分</div>
+        {SELF_FIELDS.map((f) => (
+            <div class="flex items-center gap-1.5 text-sm text-75 py-0.5">
+                <Icon name={f.icon} class="text-base text-[var(--primary)]" /><span class="flex-1">{f.label}</span><span class="font-bold">{s.self[f.key]}</span>
+            </div>
+        ))}
+    </div>
+</div>

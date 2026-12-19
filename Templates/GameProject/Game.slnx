@@ -1,0 +1,12 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Development" />
+    <BuildType Name="Release" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="Game/Game.vcxproj" />
+  <Folder Name="/Engine/">
+    <Project Path="../../Project/RetryEngine/RetryEngine.vcxproj" Id="f2dcdfed-bd91-4799-835b-7beffefce1d7" />
+  </Folder>
+</Solution>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  このフォルダ以下の全プロジェクトに自動で読み込まれる共通設定
+  出力先を変えたいときはここの RetryGeneratedDir / RetryObjDir / RetryOutputDir を書き換える
+
+  ゲームにサブモジュールとして入っている場合は、ゲーム側の Directory.Build.props が先に読まれ、そちらの RetryGeneratedDir が使われる
+-->
+<Project>
+
+  <!-- 上の階層（ゲーム側）に Directory.Build.props があれば先に読み込む -->
+  <PropertyGroup>
+    <RetryParentBuildProps>$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)..\'))</RetryParentBuildProps>
+  </PropertyGroup>
+  <Import Project="$(RetryParentBuildProps)" Condition="'$(RetryParentBuildProps)' != ''" />
+
+  <!-- ===== 出力先 ===== -->
+  <PropertyGroup>
+    <RetryGeneratedDir Condition="'$(RetryGeneratedDir)' == ''">$(MSBuildThisFileDirectory)Generated\</RetryGeneratedDir>
+    <RetryObjDir       Condition="'$(RetryObjDir)' == ''">$(RetryGeneratedDir)obj\</RetryObjDir>
+    <RetryOutputDir    Condition="'$(RetryOutputDir)' == ''">$(RetryGeneratedDir)output\</RetryOutputDir>
+
+    <!-- exe / lib → Generated\output\<構成>\ -->
+    <OutDir>$(RetryOutputDir)$(Configuration)\</OutDir>
+    <!-- .obj などの中間ファイル → Generated\obj\<プロジェクト名>\<構成>\ -->
+    <IntDir>$(RetryObjDir)$(MSBuildProjectName)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+
+  <!-- ソースファイルは各 vcxproj に明示的に書く（ワイルドカードだとソリューションエクスプローラーに出ないため） -->
+  <!-- VS 外でファイルを増減したら vcxproj / filters も手で直す（または VS から「既存の項目を追加」する） -->
+
+</Project>

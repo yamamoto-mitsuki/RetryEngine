@@ -1,0 +1,52 @@
+---
+// 週間目標の表示。目標ファイルが無い週は「書く」ボタンを出す。
+import { Icon } from "astro-icon/components";
+import { editGoalUrl, type GoalEntry } from "@utils/diary-utils";
+import { weekLabel, weekRangeLabel } from "@utils/diary-date";
+import { githubNewFileUrl, goalTemplate } from "../../diary-template";
+
+interface Props {
+	week: string;
+	goal?: GoalEntry;
+	showReflection?: boolean;
+	title?: string;
+}
+const { week, goal, showReflection = true, title } = Astro.props;
+const goals = goal?.data.goals ?? [];
+const done = goals.filter((g) => g.status === "達成").length;
+const { Content } = goal ? await goal.render() : { Content: null };
+const hasBody = !!goal?.body?.trim();
+---
+<div>
+    <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+        <div class="section-title !mb-0">{title ?? "週間目標"} <span class="text-sm text-50 font-normal ml-1">{weekLabel(week)}（{weekRangeLabel(week)}）</span></div>
+        {goals.length > 0 && <span class="text-sm font-bold text-[var(--primary)]">達成 {done} / {goals.length}</span>}
+    </div>
+    {goals.length > 0 ? (
+        <ul class="flex flex-col gap-1.5">
+            {goals.map((g) => (
+                <li class="flex items-start gap-2">
+                    <span class:list={["goal-status", `goal-${g.status}`]}>{g.status}</span>
+                    <span class="text-90">{g.text}</span>
+                </li>
+            ))}
+        </ul>
+    ) : (
+        <div class="text-50 text-sm">この週の目標はまだありません。</div>
+    )}
+    {showReflection && goal?.data.reflection && (
+        <div class="field-block mt-3 text-sm text-75"><span class="font-bold text-90">振り返り：</span>{goal.data.reflection}</div>
+    )}
+    {showReflection && hasBody && Content && <div class="markdown-content mt-3 text-sm"><Content /></div>}
+    <div class="mt-3">
+        {goal ? (
+            <a href={editGoalUrl(week)} target="_blank" class="btn-plain inline-flex rounded-lg px-3 h-8 text-sm font-bold gap-1">
+                <Icon name="material-symbols:edit-outline-rounded" /> 目標を編集
+            </a>
+        ) : (
+            <a href={githubNewFileUrl("goals", `${week}.md`, goalTemplate())} target="_blank" class="btn-regular inline-flex rounded-lg px-3 h-8 text-sm font-bold gap-1">
+                <Icon name="material-symbols:add-rounded" /> この週の目標を書く
+            </a>
+        )}
+    </div>
+</div>

@@ -1,0 +1,86 @@
+---
+// GitHub の「草」のようなカレンダー。色＝コミット数、白い点＝日記あり。
+import { addDays, longLabel, todayJst, weekKey, weekRange } from "@utils/diary-date";
+import { type Day, dayUrl } from "@utils/diary-utils";
+
+interface Props {
+	days: Day[];
+	weeks?: number;
+}
+const { days, weeks = 53 } = Astro.props;
+const byDate = new Map(days.map((d) => [d.date, d]));
+
+const today = todayJst();
+const lastMonday = weekRange(weekKey(today)).start;
+const firstMonday = addDays(lastMonday, -(weeks - 1) * 7);
+
+const level = (n: number, diary: boolean) => {
+	if (n >= 10) return 4;
+	if (n >= 6) return 3;
+	if (n >= 3) return 2;
+	if (n >= 1 || diary) return 1;
+	return 0;
+};
+
+const cells: { date: string; future: boolean; day?: Day; lv: number }[] = [];
+for (let i = 0; i < weeks * 7; i++) {
+	const date = addDays(firstMonday, i);
+	const day = byDate.get(date);
+	cells.push({
+		date,
+		future: date > today,
+		day,
+		lv: level(day?.commits.length ?? 0, !!day?.data),
+	});
+}
+
+// 月のラベル（各月の最初の週の列に表示）
+const monthLabels: { col: number; text: string }[] = [];
+let prevMonth = "";
+for (let w = 0; w < weeks; w++) {
+	const m = addDays(firstMonday, w * 7).slice(0, 7);
+	if (m !== prevMonth) {
+		monthLabels.push({ col: w, text: `${Number(m.slice(5))}月` });
+		prevMonth = m;
+	}
+}
+---
+<heatmap-scroll class="block overflow-x-auto pb-2">
+    <div class="inline-block">
+        <div class="relative h-5 text-xs text-50 ml-6" style={`width: calc(${weeks} * 1rem)`}>
+            {monthLabels.map((m) => <span class="absolute" style={`left: calc(${m.col} * 1rem)`}>{m.text}</span>)}
+        </div>
+        <div class="flex gap-1">
+            <div class="grid grid-rows-7 gap-[0.2rem] text-[0.65rem] leading-[0.8rem] text-50 w-5">
+                <span>月</span><span></span><span>水</span><span></span><span>金</span><span></span><span>日</span>
+            </div>
+            <div class="heatmap">
+                {cells.map((c) => {
+                    const tip = `${longLabel(c.date)}  コミット ${c.day?.commits.length ?? 0}${c.day?.data ? " ・日記あり" : ""}`;
+                    if (c.future) return <span class="cell empty"></span>;
+                    if (c.day) return <a href={dayUrl(c.date)} class:list={["cell", `lv${c.lv}`, { diary: !!c.day.data }]} title={tip} aria-label={tip}></a>;
+                    return <span class="cell" title={tip}></span>;
+                })}
+            </div>
+        </div>
+    </div>
+</heatmap-scroll>
+<div class="flex items-center gap-1.5 justify-end text-xs text-50 mt-1">
+    少ない
+    <span class="inline-block w-3 h-3 rounded-sm" style="background: var(--heat-0)"></span>
+    <span class="inline-block w-3 h-3 rounded-sm" style="background: var(--heat-1)"></span>
+    <span class="inline-block w-3 h-3 rounded-sm" style="background: var(--heat-2)"></span>
+    <span class="inline-block w-3 h-3 rounded-sm" style="background: var(--heat-3)"></span>
+    <span class="inline-block w-3 h-3 rounded-sm" style="background: var(--heat-4)"></span>
+    多い（コミット数） ・ 白い点 ＝ 日記あり
+</div>
+
+<script>
+    // 最新の週が見えるよう、右端までスクロールしておく
+    class HeatmapScroll extends HTMLElement {
+        connectedCallback() {
+            requestAnimationFrame(() => { this.scrollLeft = this.scrollWidth; });
+        }
+    }
+    if (!customElements.get("heatmap-scroll")) customElements.define("heatmap-scroll", HeatmapScroll);
+</script>

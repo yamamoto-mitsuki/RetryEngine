@@ -1,0 +1,55 @@
+---
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { todayJst, weekKey, weekLabel, weekRangeLabel } from "@utils/diary-date";
+import { getDays, getGoalsMap, getWeekKeys, summarize, weekUrl } from "@utils/diary-utils";
+import { githubNewFileUrl, goalTemplate } from "../../diary-template";
+import { Icon } from "astro-icon/components";
+
+const days = await getDays();
+const goals = await getGoalsMap();
+const keys = await getWeekKeys();
+const thisWeek = weekKey(todayJst());
+const rows = keys.map((w) => {
+	const ds = days.filter((d) => d.week === w);
+	const g = goals.get(w)?.data.goals ?? [];
+	return {
+		w,
+		s: summarize(ds),
+		goals: g.length,
+		done: g.filter((x) => x.status === "達成").length,
+	};
+});
+---
+<MainGridLayout title="週ごと">
+    <div class="card-base px-6 md:px-9 py-6 onload-animation">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+            <div class="section-title !mb-0">週ごとの記録</div>
+            {!goals.has(thisWeek) && (
+                <a href={githubNewFileUrl("goals", `${thisWeek}.md`, goalTemplate())} target="_blank" class="btn-regular rounded-lg px-3 h-8 text-sm font-bold gap-1">
+                    <Icon name="material-symbols:add-rounded" /> 今週の目標を書く
+                </a>
+            )}
+        </div>
+        {rows.length === 0 && <div class="text-50">まだ記録がありません。</div>}
+        <div class="flex flex-col">
+            {rows.map((r) => (
+                <a href={weekUrl(r.w)} class="group grid grid-cols-[1fr_auto] md:grid-cols-[11rem_1fr_auto] items-center gap-x-4 gap-y-1 rounded-lg px-3 py-3 -mx-3 hover:bg-[var(--btn-plain-bg-hover)] transition border-b border-dashed border-[var(--line-divider)] last:border-b-0">
+                    <div>
+                        <div class="font-bold text-90 group-hover:text-[var(--primary)] transition">{weekLabel(r.w)}</div>
+                        <div class="text-xs text-50">{weekRangeLabel(r.w)}</div>
+                    </div>
+                    <div class="hidden md:flex gap-2 flex-wrap text-sm">
+                        <span class="count-chip">日記 {r.s.diaryDays}</span>
+                        <span class="count-chip">コミット {r.s.commits}</span>
+                        <span class="count-chip count-ai">AI使用 {r.s.levels.code + r.s.levels.ask} 日</span>
+                    </div>
+                    <div class="text-sm font-bold text-right">
+                        {r.goals > 0
+                            ? <span class="text-[var(--primary)]">目標 {r.done}/{r.goals}</span>
+                            : <span class="text-30">目標なし</span>}
+                    </div>
+                </a>
+            ))}
+        </div>
+    </div>
+</MainGridLayout>

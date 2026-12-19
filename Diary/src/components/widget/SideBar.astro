@@ -1,0 +1,55 @@
+---
+import type { MarkdownHeading } from "astro";
+import { AI_FIELDS, AREAS, SELF_FIELDS } from "../../diary.config";
+import { getDays } from "../../utils/diary-utils";
+import { url } from "../../utils/url-utils";
+import ButtonLink from "../control/ButtonLink.astro";
+import Profile from "./Profile.astro";
+import WidgetLayout from "./WidgetLayout.astro";
+
+interface Props {
+	class?: string;
+	headings?: MarkdownHeading[];
+}
+
+const className = Astro.props.class;
+const days = await getDays();
+const withDiary = days.filter((d) => d.data);
+
+const areaCounts = AREAS.map((a) => ({
+	name: a,
+	count: withDiary.filter((d) => d.data?.areas.includes(a)).length,
+}));
+const fieldCounts = (group: "ai" | "self") =>
+	(group === "ai" ? AI_FIELDS : SELF_FIELDS).map((f) => ({
+		key: `${group}.${f.key}`,
+		label: f.label,
+		count: withDiary.filter((d) =>
+			group === "ai"
+				? d.data!.ai[f.key as keyof typeof d.data.ai].length > 0
+				: d.data!.self[f.key as keyof typeof d.data.self].length > 0,
+		).length,
+	}));
+---
+<div id="sidebar" class:list={[className, "w-full"]}>
+    <div class="flex flex-col w-full gap-4 mb-4">
+        <Profile></Profile>
+    </div>
+    <div id="sidebar-sticky" class="transition-all duration-700 flex flex-col w-full gap-4 top-4 sticky top-4">
+        <WidgetLayout name="分野" id="areas" class="onload-animation" style="animation-delay: 150ms">
+            {areaCounts.map((a) => (
+                <ButtonLink url={url(`/list/?area=${encodeURIComponent(a.name)}`)} badge={String(a.count)} label={`${a.name} の日記を見る`}>{a.name}</ButtonLink>
+            ))}
+        </WidgetLayout>
+        <WidgetLayout name="AI" id="ai-fields" class="onload-animation" style="animation-delay: 200ms">
+            {fieldCounts("ai").map((f) => (
+                <ButtonLink url={url(`/list/?field=${f.key}`)} badge={String(f.count)} label={f.label}>{f.label}</ButtonLink>
+            ))}
+        </WidgetLayout>
+        <WidgetLayout name="自分" id="self-fields" class="onload-animation" style="animation-delay: 250ms">
+            {fieldCounts("self").map((f) => (
+                <ButtonLink url={url(`/list/?field=${f.key}`)} badge={String(f.count)} label={f.label}>{f.label}</ButtonLink>
+            ))}
+        </WidgetLayout>
+    </div>
+</div>

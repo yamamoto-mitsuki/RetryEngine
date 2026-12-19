@@ -1,0 +1,36 @@
+---
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { monthLabel } from "@utils/diary-date";
+import { getDays, getMonthKeys, monthUrl, summarize } from "@utils/diary-utils";
+
+const days = await getDays();
+const rows = (await getMonthKeys()).map((m) => ({
+	m,
+	s: summarize(days.filter((d) => d.month === m)),
+}));
+---
+<MainGridLayout title="月ごと">
+    <div class="card-base px-6 md:px-9 py-6 onload-animation">
+        <div class="section-title">月ごとの記録</div>
+        {rows.length === 0 && <div class="text-50">まだ記録がありません。</div>}
+        <div class="grid md:grid-cols-2 gap-3">
+            {rows.map((r) => {
+                const t = r.s.diaryDays || 1;
+                return (
+                    <a href={monthUrl(r.m)} class="group field-block hover:outline hover:outline-2 hover:outline-[var(--primary)] transition">
+                        <div class="font-bold text-xl text-90 group-hover:text-[var(--primary)] transition mb-2">{monthLabel(r.m)}</div>
+                        <div class="flex gap-2 flex-wrap text-sm mb-3">
+                            <span class="count-chip">日記 {r.s.diaryDays}</span>
+                            <span class="count-chip">コミット {r.s.commits}</span>
+                        </div>
+                        <div class="usage-bar" title={`コードあり ${r.s.levels.code}日 / 質問のみ ${r.s.levels.ask}日 / AIなし ${r.s.levels.none}日`}>
+                            <span class="seg-code" style={`width:${(r.s.levels.code / t) * 100}%`}></span>
+                            <span class="seg-ask" style={`width:${(r.s.levels.ask / t) * 100}%`}></span>
+                            <span class="seg-none" style={`width:${(r.s.levels.none / t) * 100}%`}></span>
+                        </div>
+                    </a>
+                );
+            })}
+        </div>
+    </div>
+</MainGridLayout>

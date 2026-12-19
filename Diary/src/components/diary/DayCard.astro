@@ -1,0 +1,56 @@
+---
+// 1 日分を 1 枚のカードにまとめたもの。一覧・週・月・トップで共通。
+import { AI_FIELDS, SELF_FIELDS } from "../../diary.config";
+import { monthLabel, shortLabel, weekLabel, weekRangeLabel } from "@utils/diary-date";
+import { type Day, dayUrl } from "@utils/diary-utils";
+import { Icon } from "astro-icon/components";
+import AiBadge from "./AiBadge.astro";
+
+interface Props {
+	day: Day;
+	class?: string;
+	style?: string;
+}
+const { day, style } = Astro.props;
+const d = day.data;
+const title =
+	d?.title ||
+	d?.self.did[0] ||
+	(day.commits[0] ? day.commits[0].subject : "（日記なし）");
+
+const counts = [
+	...AI_FIELDS.map((f) => ({ ...f, group: "ai", n: d?.ai[f.key].length ?? 0 })),
+	...SELF_FIELDS.map((f) => ({ ...f, group: "self", n: d?.self[f.key].length ?? 0 })),
+].filter((c) => c.n > 0);
+
+// 絞り込みページ用のデータ属性
+const fieldKeys = counts.map((c) => `${c.group}.${c.key}`).join(" ");
+---
+<a href={dayUrl(day.date)}
+   class:list={["day-card card-base group block rounded-[var(--radius-large)] px-5 py-4 md:px-6 transition active:scale-[0.99]", Astro.props.class]}
+   style={style}
+   data-date={day.date} data-week={day.week} data-month={day.month}
+   data-week-label={`${weekLabel(day.week)}（${weekRangeLabel(day.week)}）`} data-month-label={monthLabel(day.month)}
+   data-areas={(d?.areas ?? []).join("|")} data-fields={fieldKeys}
+   data-ai={day.aiLevel} data-has-diary={d ? "1" : "0"}
+>
+    <div class="flex items-center gap-3 flex-wrap">
+        <div class="font-bold text-[var(--primary)] text-lg w-[6.5rem] shrink-0">{shortLabel(day.date)}</div>
+        <div class="font-bold text-90 text-lg flex-1 min-w-[10rem] truncate group-hover:text-[var(--primary)] transition">{title}</div>
+        {d && <AiBadge level={day.aiLevel} />}
+        <Icon name="material-symbols:chevron-right-rounded" class="text-2xl text-[var(--primary)] opacity-40 group-hover:opacity-100 transition hidden md:block" />
+    </div>
+    <div class="flex items-center gap-2 flex-wrap mt-2 text-sm">
+        {(d?.areas ?? []).map((a) => <span class="area-chip">{a}</span>)}
+        {counts.map((c) => (
+            <span class:list={["count-chip", c.group === "ai" ? "count-ai" : "count-self"]} title={c.label}>
+                <Icon name={c.icon} class="text-base" />{c.label} {c.n}
+            </span>
+        ))}
+        {day.commits.length > 0 && (
+            <span class="count-chip count-commit" title="コミット数">
+                <Icon name="material-symbols:commit-rounded" class="text-base" />コミット {day.commits.length}
+            </span>
+        )}
+    </div>
+</a>

@@ -1,0 +1,46 @@
+---
+import DayCard from "@components/diary/DayCard.astro";
+import GoalsCard from "@components/diary/GoalsCard.astro";
+import PeriodSummary from "@components/diary/PeriodSummary.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { weekLabel, weekRangeLabel } from "@utils/diary-date";
+import { getDays, getGoalsMap, getWeekKeys, weekUrl } from "@utils/diary-utils";
+import { Icon } from "astro-icon/components";
+
+export async function getStaticPaths() {
+	const keys = await getWeekKeys();
+	return keys.map((week, i) => ({
+		params: { week },
+		props: { week, newer: keys[i - 1], older: keys[i + 1] },
+	}));
+}
+const { week, newer, older } = Astro.props as { week: string; newer?: string; older?: string };
+const days = (await getDays()).filter((d) => d.week === week);
+const goal = (await getGoalsMap()).get(week);
+---
+<MainGridLayout title={`${weekLabel(week)}（${weekRangeLabel(week)}）`}>
+    <div class="flex flex-col gap-4">
+        <section class="card-base px-6 md:px-9 py-6 onload-animation">
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <a href={newer ? weekUrl(newer) : "#"} class:list={["btn-plain rounded-lg w-10 h-10", { "invisible": !newer }]} aria-label="次の週">
+                    <Icon name="material-symbols:chevron-left-rounded" class="text-3xl" />
+                </a>
+                <div class="text-center">
+                    <h1 class="font-bold text-2xl md:text-3xl text-90">{weekLabel(week)}</h1>
+                    <div class="text-50 text-sm">{weekRangeLabel(week)}</div>
+                </div>
+                <a href={older ? weekUrl(older) : "#"} class:list={["btn-plain rounded-lg w-10 h-10", { "invisible": !older }]} aria-label="前の週">
+                    <Icon name="material-symbols:chevron-right-rounded" class="text-3xl" />
+                </a>
+            </div>
+            <PeriodSummary days={days} />
+        </section>
+        <section class="card-base px-6 md:px-9 py-6 onload-animation" style="animation-delay: 50ms">
+            <GoalsCard week={week} goal={goal} />
+        </section>
+        <section class="flex flex-col gap-3 onload-animation" style="animation-delay: 100ms">
+            {days.length === 0 && <div class="card-base px-6 py-6 text-50">この週の記録はありません。</div>}
+            {days.map((d) => <DayCard day={d} />)}
+        </section>
+    </div>
+</MainGridLayout>
