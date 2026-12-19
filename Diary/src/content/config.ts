@@ -26,6 +26,16 @@ function renameKeys(obj: unknown, map: Record<string, string>): unknown {
 	return out;
 }
 
+/** .pages.yml の分野スイッチの名前 → 分野名 */
+const AREA_FLAG_KEYS: Record<string, (typeof AREAS)[number]> = {
+	directx: "DirectX",
+	shader: "シェーダー",
+	lighting: "ライティング",
+	shadow: "影",
+	engine: "エンジン機能",
+	other: "その他",
+};
+
 function normalizeDiary(raw: unknown): unknown {
 	const d = renameKeys(raw, {
 		title: "タイトル",
@@ -36,6 +46,16 @@ function normalizeDiary(raw: unknown): unknown {
 		draft: "下書き",
 	}) as Obj;
 	if (!isObj(d)) return d;
+	// Pages CMS の分野スイッチ（area.directx: true など）を分野の配列にする
+	if (isObj(d.area)) {
+		const flags = d.area;
+		const fromFlags = Object.entries(AREA_FLAG_KEYS)
+			.filter(([key]) => flags[key] === true)
+			.map(([, area]) => area);
+		const current = Array.isArray(d.分野) ? d.分野 : d.分野 ? [d.分野] : [];
+		d.分野 = [...new Set([...current, ...fromFlags])];
+		delete d.area;
+	}
 	d.AI = renameKeys(d.AI, {
 		method: "方法を教えてもらった",
 		code: "コードを教えてもらった",

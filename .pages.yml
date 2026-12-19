@@ -11,11 +11,12 @@ content:
     label: 日記
     type: collection
     path: Diary/src/content/diary
+    # ファイル名は「日付」から自動で決まる（入力欄は出さない）
     filename:
       template: "{date}.md"
-      field: create
+      field: false
     view:
-      fields: [date, title, areas]
+      fields: [date, title]
       primary: title
       sort: [date]
       default:
@@ -26,16 +27,33 @@ content:
         label: 日付
         type: date
         required: true
-        description: ファイル名（YYYY-MM-DD.md）になる。日記の日付はファイル名で決まる。
+        description: 日記の日付。作成後は変えられない（間違えたら消して作り直す）。
       - name: title
         label: タイトル
         type: string
-      - name: areas
-        label: 分野
-        type: select
-        options:
-          multiple: true
-          values: [DirectX, シェーダー, ライティング, 影, エンジン機能, その他]
+        description: その日にやったことを一言で（例 ウィンドウの作成）
+      - name: area
+        label: 分野（当てはまるものをオンにする）
+        type: object
+        fields:
+          - name: directx
+            label: DirectX
+            type: boolean
+          - name: shader
+            label: シェーダー
+            type: boolean
+          - name: lighting
+            label: ライティング
+            type: boolean
+          - name: shadow
+            label: 影
+            type: boolean
+          - name: engine
+            label: エンジン機能
+            type: boolean
+          - name: other
+            label: その他
+            type: boolean
       - name: tags
         label: タグ
         type: string
@@ -94,7 +112,7 @@ content:
     path: Diary/src/content/goals
     filename:
       template: "{week}.md"
-      field: create
+      field: false
     view:
       fields: [week]
       primary: week
