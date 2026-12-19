@@ -8,12 +8,66 @@ const list = z.preprocess((v) => {
 	return v;
 }, z.array(z.coerce.string()));
 
+// ---- 英語の項目名（Pages CMS が書く形）を日本語の項目名にそろえる ----
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj =>
+	typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** obj のキーを map に従って付け替える（日本語のキーが既にあればそちらを優先） */
+function renameKeys(obj: unknown, map: Record<string, string>): unknown {
+	if (!isObj(obj)) return obj;
+	const out: Obj = { ...obj };
+	for (const [en, ja] of Object.entries(map)) {
+		if (en in out) {
+			if (!(ja in out)) out[ja] = out[en];
+			delete out[en];
+		}
+	}
+	return out;
+}
+
+function normalizeDiary(raw: unknown): unknown {
+	const d = renameKeys(raw, {
+		title: "タイトル",
+		areas: "分野",
+		tags: "タグ",
+		ai: "AI",
+		self: "自分",
+		draft: "下書き",
+	}) as Obj;
+	if (!isObj(d)) return d;
+	d.AI = renameKeys(d.AI, {
+		method: "方法を教えてもらった",
+		code: "コードを教えてもらった",
+		error: "エラーの原因を質問した",
+	});
+	d.自分 = renameKeys(d.自分, {
+		learned: "学習したこと",
+		coded: "コードに書いたこと",
+		did: "行ったこと",
+		bugs: "発生したバグ",
+		school: "学校の資料",
+	});
+	return d;
+}
+
+function normalizeGoals(raw: unknown): unknown {
+	const g = renameKeys(raw, {
+		goals: "目標",
+		reflection: "振り返り",
+	}) as Obj;
+	if (isObj(g) && Array.isArray(g.目標)) {
+		g.目標 = g.目標.map((x) => renameKeys(x, { text: "内容", status: "状態" }));
+	}
+	return g;
+}
+
 /**
  * 日記（1 日 1 ファイル: src/content/diary/YYYY-MM-DD.md）
- * 日付はファイル名から決まる。項目名は日本語のまま書ける。
+ * 日付はファイル名から決まる。項目名は日本語でも英語（Pages CMS）でも書ける。
  */
 const diaryCollection = defineCollection({
-	schema: z
+	schema: z.preprocess(normalizeDiary, z
 		.object({
 			タイトル: z.string().nullable().optional(),
 			分野: z.preprocess(
@@ -60,12 +114,12 @@ const diaryCollection = defineCollection({
 				school: d.自分?.学校の資料 ?? [],
 			},
 			draft: d.下書き ?? false,
-		})),
+		}))),
 });
 
 /** 週間目標（1 週 1 ファイル: src/content/goals/YYYY-Www.md 例: 2026-W51.md） */
 const goalsCollection = defineCollection({
-	schema: z
+	schema: z.preprocess(normalizeGoals, z
 		.object({
 			目標: z
 				.array(
@@ -81,7 +135,7 @@ const goalsCollection = defineCollection({
 		.transform((g) => ({
 			goals: (g.目標 ?? []).map((x) => ({ text: x.内容, status: x.状態 })),
 			reflection: g.振り返り ?? "",
-		})),
+		}))),
 });
 
 const specCollection = defineCollection({

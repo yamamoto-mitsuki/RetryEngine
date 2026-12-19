@@ -7,6 +7,7 @@ RetryEngineの開発記録を GitHub Pagesで公開するサイトです。
 
 1日1ファイル、`src/content/diary/YYYY-MM-DD.md` に書きます。
 
+- **フォームで書く（おすすめ）**: [Pages CMS](https://app.pagescms.org) に GitHub でログイン → RetryEngine を開く → 「日記」→ New entry。設定はリポジトリ直下の `.pages.yml`
 - **サイトから書く**: 右上の「書く」ボタン → GitHub の画面でひな形が入った状態で開く → そのままコミット
 - **手元で書く**: `pnpm new-day` で今日のファイルができる（`pnpm new-day 2026-12-21` で日付指定）
 

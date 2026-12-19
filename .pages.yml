@@ -1,0 +1,132 @@
+# Pages CMS の設定（https://app.pagescms.org でフォームから日記・目標を書くため）
+# 項目名（name）は英語。画面には label の日本語が表示される。
+# サイト側（Diary/src/content/config.ts）は英語・日本語どちらの項目名も読める。
+
+media:
+  input: Diary/public/uploads
+  output: /RetryEngine/uploads
+
+content:
+  - name: diary
+    label: 日記
+    type: collection
+    path: Diary/src/content/diary
+    filename:
+      template: "{date}.md"
+      field: create
+    view:
+      fields: [date, title, areas]
+      primary: title
+      sort: [date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: date
+        label: 日付
+        type: date
+        required: true
+        description: ファイル名（YYYY-MM-DD.md）になる。日記の日付はファイル名で決まる。
+      - name: title
+        label: タイトル
+        type: string
+      - name: areas
+        label: 分野
+        type: select
+        options:
+          multiple: true
+          values: [DirectX, シェーダー, ライティング, 影, エンジン機能, その他]
+      - name: tags
+        label: タグ
+        type: string
+        list: true
+      - name: ai
+        label: AI
+        type: object
+        fields:
+          - name: method
+            label: 方法を教えてもらった
+            type: string
+            list: true
+          - name: code
+            label: コードを教えてもらった
+            type: string
+            list: true
+          - name: error
+            label: エラーの原因を質問した
+            type: string
+            list: true
+      - name: self
+        label: 自分
+        type: object
+        fields:
+          - name: learned
+            label: 学習したこと
+            type: string
+            list: true
+          - name: coded
+            label: コードに書いたこと
+            type: string
+            list: true
+          - name: did
+            label: 行ったこと
+            type: string
+            list: true
+          - name: bugs
+            label: 発生したバグ
+            type: string
+            list: true
+          - name: school
+            label: 学校の資料
+            type: string
+            list: true
+      - name: draft
+        label: 下書き（公開しない）
+        type: boolean
+        default: false
+      - name: body
+        label: 日記
+        type: rich-text
+
+  - name: goals
+    label: 週間目標
+    type: collection
+    path: Diary/src/content/goals
+    filename:
+      template: "{week}.md"
+      field: create
+    view:
+      fields: [week]
+      primary: week
+      sort: [week]
+      default:
+        sort: week
+        order: desc
+    fields:
+      - name: week
+        label: 週
+        type: string
+        required: true
+        pattern: "^\\d{4}-W\\d{2}$"
+        description: ISO 週番号（例 2026-W51）。サイトの「目標」ページに今週の番号が出ている。
+      - name: goals
+        label: 目標
+        type: object
+        list: true
+        fields:
+          - name: text
+            label: 内容
+            type: string
+            required: true
+          - name: status
+            label: 状態
+            type: select
+            default: 未着手
+            options:
+              values: [未着手, 進行中, 達成, 未達]
+      - name: reflection
+        label: 振り返り
+        type: text
+      - name: body
+        label: メモ
+        type: rich-text
