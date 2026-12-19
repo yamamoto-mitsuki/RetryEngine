@@ -35,6 +35,9 @@ export type Day = {
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const WEEK_RE = /^\d{4}-W\d{2}$/;
 
+/** ファイルの場所（例 2026/12/2026-12-20.md）からファイル名部分だけを取る。フォルダは整理用 */
+const baseName = (id: string) => (id.split(/[\\/]/).pop() ?? id).replace(/\.mdx?$/, "");
+
 export function aiLevelOf(data?: DiaryData): AiLevel {
 	if (!data) return "none";
 	if (data.ai.code.length > 0) return "code";
@@ -47,8 +50,8 @@ let daysCache: Day[] | null = null;
 /** 日記とコミットを日付ごとにまとめた一覧（新しい順） */
 export async function getDays(): Promise<Day[]> {
 	if (daysCache) return daysCache;
-	const entries = await getCollection("diary", ({ slug, data }) => {
-		if (!DATE_RE.test(slug)) return false;
+	const entries = await getCollection("diary", ({ id, data }) => {
+		if (!DATE_RE.test(baseName(id))) return false;
 		return import.meta.env.PROD ? !data.draft : true;
 	});
 	const commits = getCommits();
@@ -69,7 +72,7 @@ export async function getDays(): Promise<Day[]> {
 		return d;
 	};
 	for (const e of entries) {
-		const d = get(e.slug);
+		const d = get(baseName(e.id));
 		d.entry = e;
 		d.data = e.data;
 		d.aiLevel = aiLevelOf(e.data);
@@ -83,8 +86,8 @@ export async function getDays(): Promise<Day[]> {
 export type GoalEntry = CollectionEntry<"goals">;
 
 export async function getGoalsMap(): Promise<Map<string, GoalEntry>> {
-	// slug は小文字になる（2026-w51）ので、ファイル名（id）から週キーを取る
-	const key = (id: string) => id.replace(/\.md$/, "").toUpperCase();
+	// slug は小文字になる（2026-w51）ので、ファイル名から週キーを取る
+	const key = (id: string) => baseName(id).toUpperCase();
 	const goals = await getCollection("goals", ({ id }) => WEEK_RE.test(key(id)));
 	return new Map(goals.map((g) => [key(g.id), g]));
 }

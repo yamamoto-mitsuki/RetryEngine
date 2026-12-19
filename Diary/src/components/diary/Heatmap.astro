@@ -75,12 +75,3 @@ for (let w = 0; w < weeks; w++) {
     多い（コミット数） ・ 白い点 ＝ 日記あり
 </div>
 
-<script>
-    // 最新の週が見えるよう、右端までスクロールしておく
-    class HeatmapScroll extends HTMLElement {
-        connectedCallback() {
-            requestAnimationFrame(() => { this.scrollLeft = this.scrollWidth; });
-        }
-    }
-    if (!customElements.get("heatmap-scroll")) customElements.define("heatmap-scroll", HeatmapScroll);
-</script>

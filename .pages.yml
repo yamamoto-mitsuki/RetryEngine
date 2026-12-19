@@ -11,9 +11,9 @@ content:
     label: 日記
     type: collection
     path: Diary/src/content/diary
-    # ファイル名は「日付」から自動で決まる（入力欄は出さない）
+    # 置き場所: 作成した年/月のフォルダ。ファイル名は「日付」から自動で決まる（入力欄は出さない）
     filename:
-      template: "{date}.md"
+      template: "/{year}/{month}/{fields.date}.md"
       field: false
     view:
       fields: [date, title]
@@ -111,7 +111,7 @@ content:
     type: collection
     path: Diary/src/content/goals
     filename:
-      template: "{week}.md"
+      template: "/{year}/{month}/{fields.week}.md"
       field: false
     view:
       fields: [week]

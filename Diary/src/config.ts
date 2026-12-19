@@ -37,10 +37,9 @@ export const siteConfig: SiteConfig = {
 
 export const navBarConfig: NavBarConfig = {
 	links: [
-		{ name: "ホーム", url: "/" },
 		{ name: "一覧", url: "/list/" },
-		{ name: "週", url: "/weeks/" },
 		{ name: "目標", url: "/goals/" },
+		{ name: "週", url: "/weeks/" },
 		{ name: "月", url: "/months/" },
 		{ name: "概要", url: "/about/" },
 		// GitHub へのリンクは左のプロフィール欄にある（ナビが横にはみ出すので外した）
