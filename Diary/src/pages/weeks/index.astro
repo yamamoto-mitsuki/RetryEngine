@@ -2,7 +2,7 @@
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { todayJst, weekKey, weekLabel, weekRangeLabel } from "@utils/diary-date";
 import { getDays, getGoalsMap, getWeekKeys, summarize, weekUrl } from "@utils/diary-utils";
-import { githubNewFileUrl, goalTemplate } from "../../diary-template";
+import { newGoalUrl } from "@utils/diary-links";
 import { Icon } from "astro-icon/components";
 
 const days = await getDays();
@@ -25,7 +25,7 @@ const rows = keys.map((w) => {
         <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
             <div class="section-title !mb-0">週ごとの記録</div>
             {!goals.has(thisWeek) && (
-                <a href={githubNewFileUrl("goals", `${thisWeek}.md`, goalTemplate())} target="_blank" class="btn-regular rounded-lg px-3 h-8 text-sm font-bold gap-1">
+                <a href={newGoalUrl()} target="_blank" class="btn-regular rounded-lg px-3 h-8 text-sm font-bold gap-1">
                     <Icon name="material-symbols:add-rounded" /> 今週の目標を書く
                 </a>
             )}

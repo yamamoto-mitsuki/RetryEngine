@@ -3,7 +3,7 @@
 import { Icon } from "astro-icon/components";
 import { editGoalUrl, type GoalEntry } from "@utils/diary-utils";
 import { weekLabel, weekRangeLabel } from "@utils/diary-date";
-import { githubNewFileUrl, goalTemplate } from "../../diary-template";
+import { newGoalUrl } from "@utils/diary-links";
 
 interface Props {
 	week: string;
@@ -44,7 +44,7 @@ const hasBody = !!goal?.body?.trim();
                 <Icon name="material-symbols:edit-outline-rounded" /> 目標を編集
             </a>
         ) : (
-            <a href={githubNewFileUrl("goals", `${week}.md`, goalTemplate())} target="_blank" class="btn-regular inline-flex rounded-lg px-3 h-8 text-sm font-bold gap-1">
+            <a href={newGoalUrl()} target="_blank" class="btn-regular inline-flex rounded-lg px-3 h-8 text-sm font-bold gap-1">
                 <Icon name="material-symbols:add-rounded" /> この週の目標を書く
             </a>
         )}

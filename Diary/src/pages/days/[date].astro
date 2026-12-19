@@ -14,7 +14,7 @@ import {
 } from "@utils/diary-utils";
 import { Icon } from "astro-icon/components";
 import { AI_FIELDS, SELF_FIELDS } from "../../diary.config";
-import { diaryTemplate, githubNewFileUrl } from "../../diary-template";
+import { newDiaryUrl } from "@utils/diary-links";
 
 export async function getStaticPaths() {
 	const days = await getDays();
@@ -123,7 +123,7 @@ const pageTitle = `${longLabel(day.date)}${title ? ` ${title}` : ""}`;
                     <Icon name="material-symbols:edit-outline-rounded" class="text-lg" /> この日の日記を編集
                 </a>
             ) : (
-                <a href={githubNewFileUrl("diary", `${day.date}.md`, diaryTemplate())} target="_blank" class="btn-regular rounded-lg px-4 h-9 font-bold gap-1">
+                <a href={newDiaryUrl()} target="_blank" class="btn-regular rounded-lg px-4 h-9 font-bold gap-1">
                     <Icon name="material-symbols:add-rounded" class="text-lg" /> この日の日記を書く
                 </a>
             )}

@@ -116,8 +116,8 @@ function loadButtonScript() {
 
 loadButtonScript();
 
-import { diaryTemplate, githubNewFileUrl } from "../diary-template";
-import { editDiaryUrl } from "../utils/diary-links";
+
+import { editDiaryUrl, newDiaryUrl } from "../utils/diary-links";
 import { todayJst } from "../utils/diary-date";
 
 // 「書く」ボタン: 今日の日記が無ければ新規作成、あれば編集画面へ
@@ -129,7 +129,7 @@ class WriteToday extends HTMLElement {
         const dates: string[] = JSON.parse(this.dataset.dates ?? "[]");
         a.href = dates.includes(today)
             ? editDiaryUrl(today)
-            : githubNewFileUrl("diary", `${today}.md`, diaryTemplate());
+            : newDiaryUrl();
         a.title = dates.includes(today) ? `${today} の日記を編集` : `${today} の日記を書く`;
     }
 }
