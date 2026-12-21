@@ -15,6 +15,9 @@
     <ClInclude Include="Sources\FrameWork.h">
       <Filter>Sources</Filter>
     </ClInclude>
+    <ClInclude Include="Sources\Logger.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Sources\pch.cpp">
@@ -24,6 +27,9 @@
       <Filter>Sources</Filter>
     </ClCompile>
     <ClCompile Include="Sources\FrameWork.cpp">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="Sources\Logger.cpp">
       <Filter>Sources</Filter>
     </ClCompile>
   </ItemGroup>

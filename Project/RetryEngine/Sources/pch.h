@@ -14,3 +14,8 @@
 #include <string_view>
 #include <map>
 #include <unordered_map>
+#include <memory>
+
+#include <Externals/spdlog/spdlog.h>
+#include <Externals/spdlog/sinks/basic_file_sink.h>
+#include <Externals/spdlog/sinks/msvc_sink.h>
