@@ -1,14 +1,20 @@
 #include "pch.h"
 #include "FrameWork.h"
+#include "Logger.h"
 
 
 //=============================================================================
 // 初期化
 //=============================================================================
 void FrameWork::Initialize() { 
+    // ロガー
+     Logger::Initialize();
+
     // ウィンドウを生成
     window_ = std::make_unique<Window>(windowWidth_, windowHeight_);
 	window_->Initialize();
+
+    Logger::Info("Initialized");
 }
 
 
@@ -61,4 +67,7 @@ void FrameWork::Draw() {}
 //=============================================================================
 // 終了
 //=============================================================================
-void FrameWork::Finalize() {  }
+void FrameWork::Finalize() { 
+    // ロガー
+	Logger::Finalize();
+}

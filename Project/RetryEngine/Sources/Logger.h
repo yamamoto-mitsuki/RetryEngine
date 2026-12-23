@@ -8,29 +8,19 @@ class logger;
 }
 
 
-
 //=============================================================================
 // ロガー
 //=============================================================================
 class Logger {
 public:
-	static Logger& Instance() { 
-        static Logger instance;
-		return instance;
-    }
-	Logger(const Logger&) = delete;
-	Logger& operator=(const Logger&) = delete;
+	Logger() = delete;
+	static void Initialize();
+	static void Finalize();
 
-	~Logger() = default;
-	void Initialize();
-	void Update();
-	void Finalize();
-
-    void Info();
-    void Warning();
-    void Error();
+    static void Info(std::string_view message, std::source_location location = std::source_location::current());
+	static void Warning(std::string_view message, std::source_location location = std::source_location::current());
+	static void Error(std::string_view message, std::source_location location = std::source_location::current());
 
 private:
-	Logger() = default;
-	std::shared_ptr<spdlog::logger> logger_ = nullptr;
+	static inline std::shared_ptr<spdlog::logger> logger_ = nullptr;
 };
