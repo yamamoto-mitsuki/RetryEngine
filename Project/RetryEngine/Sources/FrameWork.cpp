@@ -7,9 +7,12 @@
 // 初期化
 //=============================================================================
 void FrameWork::Initialize() { 
-    // ロガー
+    // D3Dリークチェック
+	d3dResourceLeakChecker_ = std::make_unique<D3DResourceLeakChecker>();
      Logger::Initialize();
 
+    dxCommon_ = std::make_unique<DirectXCommon>();
+	 dxCommon_->Initialize();
     // ウィンドウを生成
     window_ = std::make_unique<Window>(windowWidth_, windowHeight_);
 	window_->Initialize();

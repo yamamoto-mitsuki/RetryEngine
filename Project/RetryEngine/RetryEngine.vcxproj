@@ -136,7 +136,9 @@
   <!-- pch.cpp だけはプリコンパイル済みヘッダーを「作成」する（PrecompiledHeader=Create） -->
   <ItemGroup Label="Sources">
     <ClInclude Include="Sources\ConvertString.h" />
+    <ClInclude Include="Sources\D3DResourceLeakChecker.h" />
     <ClInclude Include="Sources\DateTime.h" />
+    <ClInclude Include="Sources\DirectXCommon.h" />
     <ClInclude Include="Sources\Logger.h" />
     <ClInclude Include="Sources\FrameWork.h" />
     <ClInclude Include="Sources\pch.h" />
@@ -144,7 +146,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Sources\ConvertString.cpp" />
+    <ClCompile Include="Sources\D3DResourceLeakChecker.cpp" />
     <ClCompile Include="Sources\DateTime.cpp" />
+    <ClCompile Include="Sources\DirectXCommon.cpp" />
     <ClCompile Include="Sources\FrameWork.cpp" />
     <ClCompile Include="Sources\Logger.cpp" />
     <ClCompile Include="Sources\pch.cpp">

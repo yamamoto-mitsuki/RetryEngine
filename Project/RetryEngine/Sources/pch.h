@@ -5,11 +5,14 @@
 #include <Windows.h>
 #include <d3d12.h>
 #include <dxgi1_6.h>
+#include <wrl.h>
+#include <dxgidebug.h>
 
 #include <array>
 #include <vector>
 #include <algorithm>
 #include <cstdint>
+#include <cassert>
 #include <format>
 #include <string>
 #include <string_view>
@@ -24,3 +27,7 @@
 #include <Externals/spdlog/spdlog.h>
 #include <Externals/spdlog/sinks/basic_file_sink.h>
 #include <Externals/spdlog/sinks/msvc_sink.h>
+
+#pragma comment(lib, "d3d12.lib")
+#pragma comment(lib, "dxgi.lib")
+#pragma comment(lib, "dxguid.lib")

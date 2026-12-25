@@ -20,6 +20,8 @@
     </ClInclude>
     <ClInclude Include="Sources\ConvertString.h" />
     <ClInclude Include="Sources\DateTime.h" />
+    <ClInclude Include="Sources\DirectXCommon.h" />
+    <ClInclude Include="Sources\D3DResourceLeakChecker.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Sources\pch.cpp">
@@ -36,5 +38,7 @@
     </ClCompile>
     <ClCompile Include="Sources\ConvertString.cpp" />
     <ClCompile Include="Sources\DateTime.cpp" />
+    <ClCompile Include="Sources\DirectXCommon.cpp" />
+    <ClCompile Include="Sources\D3DResourceLeakChecker.cpp" />
   </ItemGroup>
 </Project>
